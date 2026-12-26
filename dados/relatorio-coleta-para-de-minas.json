@@ -1,0 +1,107 @@
+{
+  "cidade": "para-de-minas",
+  "iniciada_em": "2026-12-26T07:08:11-03:00",
+  "endpoints": {
+    "legislatura": {
+      "caminho": "/api/parlamentares/legislatura/",
+      "total": 5
+    },
+    "partido": {
+      "caminho": "/api/parlamentares/partido/",
+      "total": 23
+    },
+    "filiacao": {
+      "caminho": "/api/parlamentares/filiacao/",
+      "total": 48
+    },
+    "mandato": {
+      "caminho": "/api/parlamentares/mandato/",
+      "total": 17
+    },
+    "parlamentar": {
+      "caminho": "/api/parlamentares/parlamentar/",
+      "total": 53
+    },
+    "autor": {
+      "caminho": "/api/base/autor/",
+      "total": 121
+    },
+    "tipo_materia": {
+      "caminho": "/api/materia/tipomaterialegislativa/",
+      "total": 43
+    },
+    "materia": {
+      "caminho": "/api/materia/materialegislativa/",
+      "total": 1790
+    },
+    "materia_por_ano": {
+      "2025": 2890,
+      "2026": 1790
+    },
+    "sessao": {
+      "caminho": "/api/sessao/sessaoplenaria/",
+      "total": 90
+    },
+    "presenca": {
+      "caminho": "/api/sessao/sessaoplenariapresenca/",
+      "total": 1441,
+      "observacao": "somente sessões da legislatura coletada"
+    }
+  },
+  "limitacoes": [],
+  "legislatura": {
+    "id": 43,
+    "rotulo": "43ª (2025 - 2028) (Atual)"
+  },
+  "vereadores": 17,
+  "anos": [
+    2025,
+    2026
+  ],
+  "materias": 4680,
+  "materias_por_categoria": {
+    "outros": 1271,
+    "homenagens": 203,
+    "propostas_lei": 280,
+    "perguntas_cobrancas": 110,
+    "pedidos_bairros": 2816
+  },
+  "materias_por_tipo": {
+    "Requerimento": 2996,
+    "Parecer de Comissão": 508,
+    "Projeto de Lei Ordinária": 278,
+    "Parecer Jurídico": 272,
+    "Moção": 155,
+    "Votação em Bloco": 119,
+    "Ata de Reunião Ordinária": 86,
+    "Emenda": 83,
+    "Documentos Avulsos": 49,
+    "Projeto de Lei Complementar": 26,
+    "Subemenda": 22,
+    "Projeto de Resolução": 14,
+    "Substitutivo ao Projeto de Lei Ordinária": 12,
+    "CPI SAÚDE": 12,
+    "Requerimento da Câmara Júnior": 11,
+    "APRECIAÇÃO DO PLENÁRIO": 10,
+    "Substitutivo ao Projeto de Lei Complementar": 6,
+    "Proposta de Emenda à Lei Orgânica": 4,
+    "Emenda Modificativa": 4,
+    "Emenda Substitutiva": 4,
+    "Projeto de Decreto Legislativo": 3,
+    "Ata de Reunião Extraordinária": 2,
+    "Ata de Comissão": 1,
+    "Veto Integral ao Projeto de Lei": 1,
+    "Emenda Aditiva": 1,
+    "Veto Parcial ao Projeto de Lei": 1
+  },
+  "materias_por_ano": {
+    "2025": 2890,
+    "2026": 1790
+  },
+  "sessoes": 90,
+  "presencas": 1441,
+  "status": "concluida",
+  "terminada_em": "2026-12-26T07:11:04-03:00",
+  "requisicoes_rede": 85,
+  "requisicoes_cache": 0
+}
