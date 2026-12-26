@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual — Olho na Câmara</title>
+<style>body{font-family:system-ui,sans-serif;max-width:52rem;margin:2rem auto;
+padding:0 1rem;line-height:1.6;color:#1d2733}pre{background:#f0ede3;padding:1rem;
+overflow-x:auto;border-radius:.5rem}code{background:#f0ede3;padding:.1rem .3rem;
+border-radius:.3rem}pre code{background:none;padding:0}</style>
+</head>
+<body>
+<h1>Manual do Olho na Câmara</h1>
+<p>Este manual explica, para quem não programa, como instalar o site, atualizar os dados, publicar de graça e adicionar uma nova cidade. O projeto usa só dados públicos oficiais do SAPL, o sistema que muitas Câmaras Municipais usam para publicar vereadores, matérias, sessões e presenças. Nenhuma conta, chave de API ou pagamento é necessário para rodar.</p>
+<h2>1. O que você precisa</h2>
+<ul>
+<li>Um computador com <strong>Python 3.11 ou mais novo</strong> instalado. Para conferir,</li>
+<p>abra o terminal (no Windows, o PowerShell) e digite <code>python3 --version</code> (no Windows, <code>py --version</code>). Se não tiver, baixe em <a href="https://www.python.org/downloads/">python.org</a> e instale marcando a opção de adicionar o Python ao caminho do sistema, se ela aparecer.</p>
+<li>Internet só na hora de coletar os dados da Câmara. O site gerado funciona</li>
+<p>offline, abrindo o arquivo no navegador.</p>
+</ul>
+<h2>2. Instalação passo a passo</h2>
+<ul>
+<li>Descompacte o arquivo <code>olho-na-camara-para-de-minas.zip</code> numa pasta sua,</li>
+<p>por exemplo <code>Documentos/olho-na-camara</code>.</p>
+<li>Abra o terminal dentro dessa pasta.</li>
+<li>Linux/macOS: clique com o botão direito na pasta e procure &quot;Abrir no</li>
+<p>terminal&quot;, ou abra o terminal e use <code>cd</code> até a pasta.</p>
+<li>Windows: abra a pasta, clique na barra de endereço, digite <code>powershell</code></li>
+<p>e aperte Enter.</p>
+<li>Rode o instalador:</li>
+<li>Linux/macOS: <code>./install.sh</code></li>
+<li>Windows: <code>.\install.ps1</code></li>
+<p>Se o Windows bloquear o script, rode uma vez <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> e tente de novo.</p>
+<li>O instalador confere o Python, cria as pastas <code>dados</code>, <code>site</code> e <code>cache</code> e</li>
+<p>gera o site. Se o pacote trouxer o banco de demonstração, ele usa esse banco e não coleta de novo. Para coletar tudo do zero, rode <code>./install.sh --completo</code> (ou <code>.\install.ps1 -Completo</code>); pode levar alguns minutos, porque o coletor faz pausa entre as requisições para não sobrecarregar o servidor da Câmara.</p>
+<li>Abra <code>site/para-de-minas/index.html</code> no navegador. Pronto: busca por</li>
+<p>bairro/rua, pedidos repetidos, cartões dos vereadores e página de cada um.</p>
+</ul>
+<p>Para pré-visualizar como se estivesse publicado, rode <code>python3 -m olho_na_camara servir --cidade para-de-minas</code> e abra o endereço que aparecer no terminal. <code>Ctrl+C</code> encerra.</p>
+<h2>3. Atualizar os dados</h2>
+<p>Quando quiser números novos, rode um comando só:</p>
+<pre><code>
+python3 -m olho_na_camara atualizar --cidade para-de-minas
+</code></pre>
+<p>Ele relê a API pública do SAPL, atualiza o banco em <code>dados/olho-na-camara.sqlite3</code>, grava um relatório em <code>dados/relatorio-coleta-para-de-minas.json</code> e regenera o site em <code>site/para-de-minas/</code>. Depois é só republicar essa pasta (seção 4).</p>
+<p>Opções úteis:</p>
+<ul>
+<li><code>--anos 2025,2026</code> limita os anos coletados.</li>
+<li><code>--limite-paginas 2</code> faz uma coleta curta de teste.</li>
+<li><code>--sem-cache</code> ignora o cache em disco e busca tudo de novo. Use com</li>
+<p>moderação: o cache existe para respeitar o servidor da Câmara.</p>
+<li><code>python3 -m olho_na_camara resumo --cidade para-de-minas</code> mostra as</li>
+<p>contagens que estão no banco, sem coletar nada.</p>
+</ul>
+<p>Se o SAPL responder <strong>429</strong> ou <strong>403</strong>, o coletor para na hora e avisa. Não insista em seguida: espere algumas horas e tente de novo. Isso é o servidor da Câmara pedindo calma, e respeitar esse pedido faz parte do projeto.</p>
+<h2>4. Publicar gratuitamente no GitHub Pages</h2>
+<p>O resultado é um site estático: arquivos HTML, CSS e JS, sem servidor próprio. O caminho gratuito preparado neste projeto é o <strong>GitHub Pages</strong> com um robô de atualização automática (o arquivo <code>.github/workflows/publicar.yml</code>). Você não precisa coletar nem enviar o site na mão: o robô coleta os dados da Câmara, gera o site e publica.</p>
+<ul>
+<li>Crie uma conta gratuita no GitHub, se ainda não tiver.</li>
+<li>Crie um repositório <strong>público</strong> novo, por exemplo <code>olho-na-camara</code>. Não</li>
+<p>marque a opção de criar README, para não conflitar com os arquivos que você vai enviar.</p>
+<li>Envie para ele os arquivos deste projeto: o código, a configuração em</li>
+<p><code>config/</code>, os instaladores, este manual, a pasta <code>dados/</code> com o banco de demonstração e, principalmente, a pasta <code>.github/workflows/</code> com o robô de publicação. Dá para enviar pela própria página do repositório, com &quot;Add file&quot; e &quot;Upload files&quot;, sem instalar nada; quem usa <code>git</code> pode simplesmente fazer <code>git push</code> na branch principal (<code>main</code>).</p>
+<li><strong>Não envie</strong> a pasta <code>cache/</code> (respostas temporárias da coleta) nem a</li>
+<p>pasta <code>site/</code> (o robô gera o site de novo a cada publicação, a partir de uma coleta fresca; o arquivo <code>.gitignore</code> já deixa as duas de fora quando você usa <code>git</code>).</p>
+<li>O banco de demonstração vai codificado em texto, em</li>
+<p><code>dados/olho-na-camara.sqlite3.b64</code>: é ele que permite instalar o projeto e abrir o site sem coletar nada (na primeira execução ele é decodificado sozinho). O arquivo binário <code>.sqlite3</code> não precisa ir. O robô coleta numa cópia temporária e nunca sobrescreve a demonstração no repositório.</p>
+<li>O robô já tenta ligar o GitHub Pages sozinho na primeira execução</li>
+<p>(<code>enablement: true</code> no workflow). Se a primeira publicação falhar pedindo ativação, abra <strong>Settings</strong>, depois <strong>Pages</strong>, e em <strong>Source</strong> (fonte) escolha <strong>GitHub Actions</strong>. Não escolha &quot;Deploy from a branch&quot;: quem publica é o robô.</p>
+<li>Abra a aba <strong>Actions</strong>, clique no workflow <strong>Publicar no GitHub Pages</strong> e</li>
+<p>depois em <strong>Run workflow</strong> para fazer a primeira publicação. Ele roda os testes, coleta os dados do SAPL, gera o site e publica. Leva alguns minutos.</p>
+<li>O endereço público fica no formato</li>
+<p><code>https://SEU-USUARIO.github.io/olho-na-camara/</code>: troque <code>SEU-USUARIO</code> pelo seu nome de usuário no GitHub e <code>olho-na-camara</code> pelo nome que você deu ao repositório. O endereço também aparece em <strong>Settings &gt; Pages</strong> e no fim da execução do workflow. O site usa só links relativos, então funciona nesse subcaminho, sem precisar de domínio próprio. Domínio próprio é opcional e pago à parte; sem ele, o endereço gratuito funciona do mesmo jeito.</p>
+</ul>
+<h3>Atualização automática</h3>
+<p>Depois da primeira publicação, o robô roda sozinho:</p>
+<ul>
+<li>a cada envio de código para a branch principal;</li>
+<li>quando você clicar em <strong>Run workflow</strong> na aba Actions;</li>
+<li><strong>todo dia às 06:00 no horário de Brasília</strong> (o agendamento é escrito em</li>
+<p>UTC no arquivo, 09:00 UTC; o GitHub pode atrasar alguns minutos).</p>
+</ul>
+<p>Se a coleta de um dia falhar — SAPL fora do ar, ou o servidor da Câmara pedindo calma com erro 429/403 —, o workflow <strong>falha de forma visível</strong>, ficando vermelho na aba Actions, e nada novo é publicado. O site que já estava no ar continua no ar, mostrando a data da última coleta que deu certo. Isso é de propósito: nunca publicamos dado velho fingindo que é novo. Quando o SAPL voltar, rode o workflow de novo ou espere o dia seguinte. Um detalhe do GitHub: em repositório público sem nenhuma atividade por 60 dias, os agendamentos são desligados automaticamente; se isso acontecer, reative o workflow na aba Actions ou faça um envio qualquer para o repositório.</p>
+<p>Para <strong>desligar</strong> a atualização automática, abra a aba <strong>Actions</strong>, escolha o workflow, clique no menu de três pontos e em <strong>Disable workflow</strong> (ou apague o arquivo <code>.github/workflows/publicar.yml</code>). O site já publicado continua no ar; para tirar o site do ar, desligue o Pages em <strong>Settings &gt; Pages</strong>.</p>
+<h3>O que fica público</h3>
+<p>Repositório público significa que qualquer pessoa pode ver e baixar o código e os dados coletados que estiverem nele. Neste projeto isso é intencional e faz parte da transparência: os dados vêm da API pública oficial da Câmara e cada número do site linka para o documento oficial. Mesmo assim, nunca coloque no repositório senha, token, chave de acesso ou dado pessoal seu ou de terceiros. O robô não precisa de nenhum segredo: ele usa só as permissões mínimas que o próprio GitHub concede para publicar no Pages.</p>
+<h2>5. Adicionar uma nova cidade</h2>
+<p>O projeto foi feito para várias cidades no mesmo banco. Cada cidade é um arquivo JSON em <code>config/cidades/</code>. Para adicionar a sua:</p>
+<ul>
+<li><strong>Descubra se a Câmara usa SAPL.</strong> Procure no site oficial da Câmara por</li>
+<p>&quot;processo legislativo&quot;, &quot;matérias&quot; ou &quot;SAPL&quot;. Endereços comuns são <code>sapl.cidade.uf.leg.br</code>. Abra o endereço e confirme que é a página oficial daquela Câmara.</p>
+<li><strong>Teste a API pública no navegador.</strong> Cole no navegador o endereço do SAPL</li>
+<p>seguido de <code>/api/parlamentares/legislatura/</code>. Se voltar um texto em formato JSON com a lista de legislaturas, a API pública está aberta. Anote o número da legislatura atual. Se voltar erro ou página de login, esta ferramenta não consegue coletar essa cidade automaticamente; não tente contornar login nem bloqueios.</p>
+<li><strong>Copie a configuração.</strong> Duplique <code>config/cidades/para-de-minas.json</code> com</li>
+<p>o nome da nova cidade em minúsculas e sem acentos, por exemplo <code>config/cidades/minha-cidade.json</code>. O nome do arquivo é o &quot;slug&quot; usado nos comandos.</p>
+<li><strong>Edite os campos principais</strong> no novo JSON:</li>
+<li><code>slug</code>: igual ao nome do arquivo, sem <code>.json</code>.</li>
+<li><code>nome</code> e <code>uf</code>: nome oficial da cidade e a sigla do estado.</li>
+<li><code>nome_site</code>: título que aparece no site.</li>
+<li><code>url_camara</code> e <code>url_sapl</code>: endereços oficiais, com <code>https://</code>.</li>
+<li><code>legislatura_numero</code> e <code>legislatura_rotulo</code>: os que você viu no teste.</li>
+<li><code>data_inicio</code>: primeiro dia da legislatura, por exemplo <code>2025-01-01</code>.</li>
+<li><code>subsidio_mensal</code> e <code>subsidio_fonte</code>: deixe <code>null</code> até encontrar o valor</li>
+<p>numa fonte oficial (lei municipal publicada ou portal oficial da Câmara). Só então preencha o valor e o link da fonte; o site passa a mostrar a estimativa rotulada como estimativa. Nunca chute esse valor.</p>
+<li><strong>Ajuste a classificação.</strong> Cada Câmara nomeia os tipos de matéria de um</li>
+<p>jeito. Abra no navegador <code>URL_DO_SAPL/api/materia/tipomaterialegislativa/</code> e veja as siglas que existem lá. No JSON, na parte <code>classificacao</code>, ajuste as siglas e palavras-chave de cada categoria:</p>
+<li>pedidos para bairros e ruas: em geral indicações e requerimentos de</li>
+<p>melhoria;</p>
+<li>homenagens: moções de aplauso, título de cidadão honorário, denominação</li>
+<p>de via;</p>
+<li>propostas de lei e normas: projetos de lei, lei complementar, emenda à</li>
+<p>Lei Orgânica, resolução, decreto legislativo normativo;</p>
+<li>perguntas e cobranças: requerimentos de informação e convocações;</li>
+<li>outros: atas, pareceres, emendas, vetos e documentos internos.</li>
+<p>As regras são avaliadas na ordem em que estão no arquivo, e a primeira que casar decide. Por isso homenagem por palavra-chave vem antes de proposta de lei: um projeto que só dá nome a uma rua é homenagem, não lei comum.</p>
+<li><strong>Rode uma coleta de teste</strong> com limite de páginas e confira o relatório:</li>
+</ul>
+<pre><code>
+   python3 -m olho_na_camara atualizar --cidade minha-cidade --limite-paginas 2
+   python3 -m olho_na_camara resumo --cidade minha-cidade
+</code></pre>
+<ul>
+<li><strong>Confira uma amostragem contra o site oficial.</strong> Abra o site gerado e</li>
+<p>compare pelo menos 5 matérias e 3 vereadores com as fichas oficiais no SAPL: nome, partido, tipo, número, ano, ementa e presença. Se algo não bater, ajuste a configuração e colete de novo antes de divulgar.</p>
+<li><strong>Coleta completa e publicação.</strong> Rode sem o limite de páginas, gere o</li>
+<p>site e publique a pasta <code>site/minha-cidade/</code> como na seção 4.</p>
+</ul>
+<p>Se algum recurso não existir naquela instância do SAPL (por exemplo, sem endpoint de presenças), o coletor registra a limitação no relatório e o site simplesmente não mostra aquele bloco. Dado que não existe não é inventado.</p>
+<h2>6. Como ler os números sem errar</h2>
+<ul>
+<li><strong>Pedido não é obra feita.</strong> Um requerimento ou indicação é um pedido</li>
+<p>formal. O SAPL não prova, sozinho, que a Prefeitura atendeu.</p>
+<li><strong>Pedido repetido não prova descaso.</strong> Pode ser outro trecho da mesma rua,</li>
+<p>outro problema no mesmo bairro, ou o mesmo pedido refeito. Abra os documentos e leia antes de concluir.</p>
+<li><strong>Presença é registro, não julgamento.</strong> Faltas podem ser justificadas,</li>
+<p>licenças e suplências existem. Confira as atas oficiais.</p>
+<li><strong>A classificação é uma regra simples.</strong> Ela pode colocar uma matéria na</li>
+<p>categoria errada. A regra está publicada na página de metodologia do site, e cada matéria linka o documento oficial para conferência.</p>
+<li><strong>Homenagem e trabalho são categorias, não ofensas.</strong> Mostrar quantas</li>
+<p>moções e quantos projetos cada vereador apresentou é informação pública; a interpretação é de quem lê.</p>
+</ul>
+<h2>7. Boas práticas</h2>
+<ul>
+<li>Confira antes de divulgar: amostragem contra o SAPL oficial a cada coleta</li>
+<p>que for publicada.</p>
+<li>Linke sempre a fonte oficial. Quem lê tem que conseguir verificar sem</li>
+<p>acreditar em você.</p>
+<li>Corrija erros publicamente e rápido: ajuste a configuração ou recolete, e</li>
+<p>avise o que mudou.</p>
+<li>Não ataque pessoas. O alvo é o trabalho público registrado, não a vida</li>
+<p>privada de ninguém.</p>
+<li>Respeite os limites de requisição: pausa, cache e parada em 429/403 já vêm</li>
+<p>ligados; não os desligue para &quot;ir mais rápido&quot;.</p>
+<li>LGPD e bom senso: use só dados públicos de agentes públicos no exercício do</li>
+<p>mandato, publicados pela própria Câmara. Não colete nem divulgue dados pessoais de cidadãos comuns que por acaso apareçam em documentos.</p>
+<li>Não se apresente como site oficial da Câmara. Deixe claro que é um site</li>
+<p>cidadão, como o rodapé gerado já faz.</p>
+</ul>
+<h2>8. Problemas comuns</h2>
+<ul>
+<li><strong>&quot;Python não encontrado&quot;</strong>: instale o Python 3.11+ e abra um terminal novo.</li>
+<li><strong>Coleta parou com 429/403</strong>: espere algumas horas e rode de novo; o cache</li>
+<p>aproveita o que já foi baixado.</p>
+<li><strong>Vereador sem partido</strong>: a filiação pode não estar cadastrada no SAPL. O</li>
+<p>site mostra &quot;partido não registrado&quot; em vez de chutar.</p>
+<li><strong>Busca não acha o bairro</strong>: tente só parte do nome, sem acento, ou uma</li>
+<p>palavra da ementa, como &quot;limpeza&quot; ou &quot;iluminação&quot;. A ementa oficial pode grafar o lugar de outro jeito.</p>
+<li><strong>Números diferentes dos da Câmara</strong>: recolete; se persistir, compare a</li>
+<p>amostragem da seção 5 e ajuste tipos e palavras-chave da classificação.</p>
+</ul>
+</body>
+</html>

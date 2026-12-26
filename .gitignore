@@ -1,0 +1,37 @@
+# Cache das respostas da API do SAPL: pode apagar e coletar de novo.
+# Nunca vai para o repositório nem para o site publicado.
+cache/
+
+# Arquivos gerados pelo Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Temporários de editores e do sistema
+*.tmp
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# O site gerado NÃO entra no repositório: no GitHub Pages ele é gerado de
+# novo a cada publicação pelo workflow (.github/workflows/publicar.yml),
+# sempre a partir de uma coleta fresca. Guardar uma cópia no repositório só
+# criaria uma versão velha para confundir. (No pacote .zip de instalação, o
+# site de demonstração vai junto, para abrir offline sem coletar.)
+site/
+
+# O banco de demonstração ENTRA no repositório de propósito, codificado
+# em texto em dados/olho-na-camara.sqlite3.b64: é o que permite instalar
+# e abrir o site sem coletar nada (na primeira execução ele é decodificado
+# para dados/olho-na-camara.sqlite3). O arquivo binário .sqlite3 em si
+# fica fora do repositório: ele muda a cada coleta local e nem todo
+# caminho de envio aceita binário. O robô do GitHub Actions coleta numa
+# cópia temporária e nunca sobrescreve a demonstração no repositório (ele
+# só tem permissão de leitura). Para atualizar a demonstração, colete
+# localmente, recodifique o banco em .b64 e envie sabendo o que está
+# enviando.
+dados/*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
