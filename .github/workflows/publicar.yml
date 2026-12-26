@@ -1,0 +1,108 @@
+# Publica o Olho na Câmara — Pará de Minas no GitHub Pages.
+#
+# Quando roda:
+#   - a cada push na branch principal (main ou master);
+#   - manualmente, pelo botão "Run workflow" na aba Actions;
+#   - todo dia às 09:00 UTC, ou seja, 06:00 no horário de Brasília
+#     (America/Sao_Paulo, UTC-3). O GitHub pode atrasar alguns minutos.
+#
+# O robô roda os testes, coleta os dados públicos do SAPL, gera o site e
+# publica. Se a coleta falhar (por exemplo, SAPL fora do ar ou pedindo
+# calma com 429/403), o workflow FALHA de forma visível na aba Actions e
+# nada novo é publicado: o site que já estava no ar continua no ar, com a
+# data da última coleta boa visível na página. Nunca publicamos dado velho
+# fingindo que é novo.
+#
+# O banco de demonstração do repositório não é alterado pelo robô: a coleta
+# acontece só dentro da máquina temporária do GitHub, com permissão de
+# leitura do repositório. O que vai ao ar é apenas o site gerado.
+
+name: Publicar no GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+  schedule:
+    # 09:00 UTC = 06:00 em America/Sao_Paulo (UTC-3, sem horário de verão).
+    - cron: "0 9 * * *"
+
+# Permissões mínimas: ler o repositório e publicar no Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Uma publicação de cada vez; se outra começar, ela espera a atual terminar
+# em vez de cancelar uma publicação no meio.
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Coletar, gerar e publicar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - name: Baixar o código do repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rodar os testes automatizados
+        run: python -m unittest discover -s tests -v
+
+      # O cache guarda as respostas recentes da API do SAPL entre execuções.
+      # O próprio coletor só reaproveita respostas com menos de 12 horas
+      # (configuração cache_horas), então a coleta diária busca dado novo;
+      # o cache serve para retomada e para não repetir pedido à toa.
+      - name: Restaurar o cache da coleta
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: sapl-para-de-minas-${{ github.run_id }}
+          restore-keys: |
+            sapl-para-de-minas-
+
+      # Sem continue-on-error de propósito: se a coleta falhar, o workflow
+      # para aqui, fica vermelho na aba Actions e nada é publicado.
+      - name: Coletar os dados do SAPL e gerar o site
+        run: python -m olho_na_camara atualizar --cidade para-de-minas
+
+      - name: Mostrar o resumo do que foi coletado
+        run: python -m olho_na_camara resumo --cidade para-de-minas
+
+      # O site é servido de um subcaminho (usuario.github.io/repositorio/),
+      # então nenhum link interno pode começar com "/".
+      - name: Conferir que não há link interno absoluto
+        shell: bash
+        run: |
+          if grep -RInE '(href|src)="/' site/para-de-minas --include='*.html'; then
+            echo "Link interno absoluto encontrado; ele quebraria no subcaminho do Pages." >&2
+            exit 1
+          fi
+          test -f site/para-de-minas/index.html
+          touch site/para-de-minas/.nojekyll
+          echo "Site pronto para publicar a partir de subcaminho."
+
+      # enablement: true faz a primeira execução ligar o Pages sozinha,
+      # sem precisar clicar em Settings > Pages antes.
+      - name: Configurar o GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Enviar o site gerado
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/para-de-minas
+
+      - name: Publicar
+        id: publicacao
+        uses: actions/deploy-pages@v4
